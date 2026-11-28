@@ -18,7 +18,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit, authenticated = false): Promise<T> {
+async function request<T>(path: string, options: RequestInit, authenticated = false, redirectOnUnauthorized = true): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),
@@ -38,7 +38,7 @@ async function request<T>(path: string, options: RequestInit, authenticated = fa
     throw new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente em instantes.', 0);
   }
 
-  if (authenticated && response.status === 401) {
+  if (authenticated && response.status === 401 && redirectOnUnauthorized) {
     session.clear();
     window.location.assign('/login');
     throw new ApiError('Sessão expirada. Faça login novamente.', 401);
@@ -54,8 +54,15 @@ async function request<T>(path: string, options: RequestInit, authenticated = fa
   return data as T;
 }
 
-function authRequest<T>(path: string, options: RequestInit): Promise<T> {
-  return request<T>(path, options, true);
+function authRequest<T>(path: string, options: RequestInit, redirectOnUnauthorized = true): Promise<T> {
+  return request<T>(path, options, true, redirectOnUnauthorized);
+}
+
+export interface McpAuthorizationRequest {
+  id: string;
+  client_name: string;
+  permissions: string[];
+  expires_at: string;
 }
 
 export interface UserResponse {
@@ -160,6 +167,25 @@ export interface GoalInput {
 }
 
 export const api = {
+  async getMcpAuthorizationRequest(requestId: string): Promise<McpAuthorizationRequest> {
+    return request<McpAuthorizationRequest>(`/mcp/oauth/requests/${encodeURIComponent(requestId)}`, { method: 'GET' });
+  },
+
+  async approveMcpAuthorizationRequest(requestId: string): Promise<{ redirect_url: string }> {
+    return authRequest<{ redirect_url: string }>(
+      `/mcp/oauth/requests/${encodeURIComponent(requestId)}/approve`,
+      { method: 'POST', body: '{}' },
+      false,
+    );
+  },
+
+  async denyMcpAuthorizationRequest(requestId: string): Promise<{ redirect_url: string }> {
+    return request<{ redirect_url: string }>(
+      `/mcp/oauth/requests/${encodeURIComponent(requestId)}/deny`,
+      { method: 'POST', body: '{}' },
+    );
+  },
+
   async getProfile(signal?: AbortSignal): Promise<UserResponse> {
     if (isDemoMode) return (await getDemoStore()).getProfile();
     return authRequest<UserResponse>('/users/me', { method: 'GET', signal });
