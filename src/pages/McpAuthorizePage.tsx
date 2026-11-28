@@ -22,6 +22,7 @@ export function McpAuthorizePage() {
     },
     setError,
     'signin_with',
+    !authenticated,
   );
 
   useEffect(() => {
