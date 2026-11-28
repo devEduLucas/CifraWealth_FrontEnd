@@ -182,7 +182,20 @@ export function McpAuthorizePage() {
                 <div className="rounded-2xl border border-line bg-canvas/60 p-4">
                   <p className="text-sm text-muted">Você está conectando</p>
                   <p className="mt-1 font-semibold">{authorization.client_name}</p>
-                  <p className="mt-1 text-xs text-muted">{session.getUser()?.email}</p>
+                  <div className="mt-1 flex items-center justify-between gap-3">
+                    <p className="text-xs text-muted">{session.getUser()?.email}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        session.clear();
+                        setAuthenticated(false);
+                        setError('');
+                      }}
+                      className="text-xs font-semibold text-accent-ink underline underline-offset-2"
+                    >
+                      Trocar conta
+                    </button>
+                  </div>
                 </div>
 
                 <div>
