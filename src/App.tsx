@@ -61,6 +61,7 @@ function AppRoutes() {
       <RouteErrorBoundary key={pathname}>
       <Suspense fallback={<main id="conteudo-principal" tabIndex={-1} className="min-h-screen bg-canvas p-6 pt-24 text-foreground"><p role="status">Carregando página...</p></main>}>
       <Routes>
+        <Route path="/oauth/authorize" element={<McpAuthorizePage />} />
         {/* Raiz: Se autenticado vai para /dashboard, caso contrário exibe a Home */}
         <Route
           path="/"
