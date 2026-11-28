@@ -21,6 +21,7 @@ const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ defa
 const GoalsPage = lazy(() => import('./pages/GoalsPage').then((m) => ({ default: m.GoalsPage })));
 const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })));
 const InformationPage = lazy(() => import('./pages/InformationPage').then((m) => ({ default: m.InformationPage })));
+const McpAuthorizePage = lazy(() => import('./pages/McpAuthorizePage').then((m) => ({ default: m.McpAuthorizePage })));
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   return session.isAuthenticated() ? <>{children}</> : <Navigate to="/login" replace state={{ accountNotice: session.getEndNotice() }} />;
@@ -36,7 +37,7 @@ function RouteChangeAnnouncer() {
   const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
-    const titles: Record<string, string> = { '/': 'Início', '/home': 'Início', '/login': 'Entrar', '/register': 'Criar conta', '/forgot-password': 'Recuperar senha', '/reset-password': 'Redefinir senha', '/verify-email': 'Confirmar e-mail', '/dashboard': 'Visão geral', '/transactions': 'Transações', '/categories': 'Categorias', '/goals': 'Metas', '/reports': 'Relatórios', '/profile': 'Perfil', '/help': 'Ajuda', '/termos-de-uso': 'Termos de uso', '/politica-de-privacidade': 'Privacidade' };
+    const titles: Record<string, string> = { '/oauth/authorize': 'Conectar ao Gemini', '/': 'Início', '/home': 'Início', '/login': 'Entrar', '/register': 'Criar conta', '/forgot-password': 'Recuperar senha', '/reset-password': 'Redefinir senha', '/verify-email': 'Confirmar e-mail', '/dashboard': 'Visão geral', '/transactions': 'Transações', '/categories': 'Categorias', '/goals': 'Metas', '/reports': 'Relatórios', '/profile': 'Perfil', '/help': 'Ajuda', '/termos-de-uso': 'Termos de uso', '/politica-de-privacidade': 'Privacidade' };
     const title = pathname.startsWith('/goals/') ? 'Detalhes da meta' : titles[pathname.replace(/\/+$/, '') || '/'] ?? 'CifraWealth';
     document.title = `${title} | CifraWealth`;
     if (previousPath.current === pathname) return;
@@ -60,6 +61,7 @@ function AppRoutes() {
       <RouteErrorBoundary key={pathname}>
       <Suspense fallback={<main id="conteudo-principal" tabIndex={-1} className="min-h-screen bg-canvas p-6 pt-24 text-foreground"><p role="status">Carregando página...</p></main>}>
       <Routes>
+        <Route path="/oauth/authorize" element={<McpAuthorizePage />} />
         {/* Raiz: Se autenticado vai para /dashboard, caso contrário exibe a Home */}
         <Route
           path="/"

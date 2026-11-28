@@ -166,6 +166,25 @@ export const HELP_SECTIONS = [
       { id: 'parte-resumo-falhou', question: 'Uma parte do resumo falhou, mas outras informações aparecem. Posso continuar?', answer: 'As partes disponíveis podem continuar sendo consultadas. Use a ação de tentar novamente para carregar o que faltou. Evite interpretar uma parte indisponível como valor zero e não cadastre registros repetidos para corrigir uma falha de carregamento.' },
     ],
   },
+  {
+    id: 'gemini', path: '/gemini-help', label: 'Gemini e comandos de voz',
+    title: 'Conecte o CifraWealth ao Gemini',
+    keywords: ['gemini', 'assistente', 'voz', 'conectar', 'desconectar', 'permissão', 'categoria', 'comando de voz'],
+    steps: [
+      'No Gemini, abra Configurações e ajuda > Apps conectados e procure CifraWealth. Inicie a conexão e entre na mesma conta que você usa no CifraWealth.',
+      'Confira o nome da conta e as permissões exibidas. Autorize somente se reconhecer a solicitação.',
+      'Peça ao Gemini para registrar uma receita ou despesa, por exemplo: “@CifraWealth registre uma despesa de 32 reais no almoço”. Revise os dados e confirme quando o Gemini solicitar.',
+      'Para desconectar, volte a Apps conectados, abra CifraWealth e escolha desconectar. A revogação impede novas chamadas autorizadas.',
+    ],
+    note: 'O Gemini consulta apenas os nomes e tipos das suas categorias e cria uma movimentação quando você solicita e confirma. Ele não consulta saldos ou histórico, nem edita ou exclui transações.',
+    action: 'Abrir transações', to: '/transactions',
+    questions: [
+      { id: 'gemini-audio', question: 'O CifraWealth recebe minha gravação de voz?', answer: 'Não. O áudio e a conversa são processados pelo Gemini segundo as configurações e políticas do Google. O backend do CifraWealth recebe apenas os parâmetros da ferramenta acionada, como tipo, valor, descrição, categoria e data, além de responder se a operação foi concluída.' },
+      { id: 'gemini-confirmacao', question: 'O Gemini pode criar uma movimentação sem minha confirmação?', answer: 'A ferramenta de criação é marcada como uma ação que altera dados e deve ser configurada no Google Connected Console para exigir confirmação explícita. Confira o resumo apresentado pelo Gemini antes de confirmar.' },
+      { id: 'gemini-revogar', question: 'Como revogar o acesso do Gemini?', answer: 'No Gemini, abra Configurações e ajuda > Apps conectados, selecione CifraWealth e desconecte. Isso revoga os tokens da integração. As movimentações já registradas continuam na sua conta até que você as revise ou exclua no CifraWealth.' },
+      { id: 'gemini-apagar', question: 'Desconectar o Gemini apaga as movimentações ou conversas?', answer: 'Não. Desconectar impede novas chamadas, mas não apaga as movimentações já criadas. Gerencie os registros na tela Transações; use Excluir minha conta no Perfil para remover os dados da conta. O histórico da conversa é gerenciado separadamente nas configurações do Google Gemini.' },
+    ],
+  },
 ] as const;
 
 export type HelpSection = typeof HELP_SECTIONS[number];
