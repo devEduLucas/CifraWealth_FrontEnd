@@ -72,3 +72,17 @@ test('redefinição exige link, valida confirmação e permite tentar novamente 
   await expect(page).toHaveURL(/\/login$/);
   expect(attempts).toBe(2);
 });
+
+
+test('termos e privacidade distinguem Android MCP, reconhecimento de voz e widget', async ({ page }) => {
+  await page.goto('/termos-de-uso');
+  await expect(page.getByRole('heading', { name: 'Assistente Android por voz' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Widget Android' })).toBeVisible();
+  await expect(page.getByText(/não salva uma transação automaticamente/)).toBeVisible();
+
+  await page.goto('/politica-de-privacidade');
+  await expect(page.getByRole('heading', { name: 'Reconhecimento de voz no Android' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Android MCP e assistentes do aparelho' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Widget Android e lançamentos rápidos' })).toBeVisible();
+  await expect(page.getByText(/não envia a gravação ao seu próprio backend/)).toBeVisible();
+});
