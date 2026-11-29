@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  Camera,
   Check,
   CircleHelp,
   Eye,
@@ -193,6 +194,8 @@ export function ProfilePage() {
   const [deleting, setDeleting] = useState(false);
   const operation = useRef(false);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarError, setAvatarError] = useState('');
 
   useEffect(() => {
     if (deleteError && !deleting) passwordRef.current?.focus();
@@ -259,6 +262,34 @@ export function ProfilePage() {
             : 'Não foi possível preparar a imagem.',
       }));
     } finally {
+      setProcessing(false);
+    }
+  }
+
+  // A foto principal também pode ser alterada diretamente pelo avatar,
+  // sem precisar abrir o formulário completo de edição do perfil.
+  async function uploadAvatarDirect(file?: File) {
+    if (!file || operation.current || processing || saving) return;
+    operation.current = true;
+    setProcessing(true);
+    setAvatarError('');
+    try {
+      const avatar = await prepareProfileImage(file, 'avatar');
+      const updated = await api.updateProfile({ fullName, avatar });
+      session.updateUser(updated);
+      setNotice(
+        isDemoMode
+          ? 'Foto atualizada nesta demonstração.'
+          : 'Foto do perfil atualizada com sucesso.',
+      );
+    } catch (cause: unknown) {
+      setAvatarError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível atualizar sua foto. Tente novamente.',
+      );
+    } finally {
+      operation.current = false;
       setProcessing(false);
     }
   }
@@ -402,6 +433,19 @@ export function ProfilePage() {
           aria-label="Seu perfil"
           className="mt-5 scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm"
         >
+          <input
+            ref={avatarInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            aria-label="Selecionar nova foto do perfil"
+            disabled={loading || Boolean(loadError) || processing || saving}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = '';
+              void uploadAvatarDirect(file);
+            }}
+          />
           <div className="relative h-28 overflow-hidden bg-gradient-to-br from-blue-900 via-blue-700 to-cyan-600 sm:h-32">
             {user?.capa_perfil && (
               <img
@@ -424,11 +468,27 @@ export function ProfilePage() {
           </div>
           <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="flex min-w-0 items-center gap-4">
-              <UserAvatar
-                name={fullName}
-                photo={user?.foto_perfil}
-                className="relative z-10 -mt-12 h-20 w-20 self-start border-4 border-surface text-2xl"
-              />
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                disabled={loading || Boolean(loadError) || processing || saving}
+                aria-label="Alterar foto do perfil"
+                title="Clique para alterar a foto do perfil"
+                className="group relative z-10 -mt-12 h-20 w-20 shrink-0 self-start rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-wait"
+              >
+                <UserAvatar
+                  name={fullName}
+                  photo={user?.foto_perfil}
+                  className="h-20 w-20 border-4 border-surface text-2xl transition-opacity group-hover:opacity-90"
+                />
+                <span className="absolute bottom-0 right-0 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-accent text-on-accent shadow-sm">
+                  {processing ? (
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  ) : (
+                    <Camera size={14} aria-hidden="true" />
+                  )}
+                </span>
+              </button>
               <div className="min-w-0">
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent-ink">
                   Meu espaço financeiro
@@ -460,6 +520,18 @@ export function ProfilePage() {
                     )}
                   </button>
                 </div>
+              </div>
+              <div className="mt-1 space-y-1">
+                <p className="text-xs text-muted">
+                  Clique na foto para alterá-la. JPG, PNG ou WebP, até 5 MB.
+                  A imagem é ajustada e armazenada em até 200 KB.
+                </p>
+                {processing && (
+                  <p role="status" className="text-xs text-muted">Preparando e salvando foto...</p>
+                )}
+                {avatarError && (
+                  <p role="alert" className="text-xs text-danger">{avatarError}</p>
+                )}
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
