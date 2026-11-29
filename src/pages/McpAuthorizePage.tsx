@@ -5,6 +5,14 @@ import { session } from '../lib/session';
 import { useGoogleAuth } from '../hooks/useGoogleAuth';
 import { Logo } from '../components/Logo/Logo';
 
+const PERMISSION_DESCRIPTIONS: Record<string, string> = {
+  'Consultar suas categorias': 'O Gemini poderá consultar os nomes, identificadores e tipos das suas categorias para classificar corretamente uma movimentação.',
+  'Criar categorias após sua confirmação': 'O Gemini poderá criar uma categoria de receita ou despesa quando você pedir e confirmar. Categorias existentes não serão duplicadas.',
+  'Registrar receitas e despesas após sua confirmação': 'O Gemini poderá registrar o tipo, valor, descrição, categoria e data que você informar, sempre após sua confirmação.',
+  'Consultar transações quando você solicitar': 'Quando você pedir uma consulta, o Gemini poderá receber os registros correspondentes aos filtros informados, incluindo valores, datas, descrições e categorias.',
+  'Consultar resumo financeiro do período solicitado': 'O Gemini poderá consultar totais de receitas, despesas, saldo do período e valores agrupados por categoria. Os totais consideram movimentações confirmadas.',
+};
+
 export function McpAuthorizePage() {
   const requestId = new URLSearchParams(window.location.search).get('request_id') ?? '';
   const [authorization, setAuthorization] = useState<McpAuthorizationRequest | null>(null);
@@ -201,30 +209,27 @@ export function McpAuthorizePage() {
                 <div>
                   <h2 className="text-sm font-semibold">Permissões solicitadas</h2>
                   <div className="mt-3 space-y-3">
-                    <div className="flex gap-3 rounded-xl border border-line p-4">
-                      <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-500" size={19} />
-                      <div>
-                        <p className="text-sm font-semibold">Consultar suas categorias</p>
-                        <p className="mt-1 text-xs leading-5 text-muted">O Gemini poderá ver os nomes e tipos das suas categorias para escolher onde registrar a movimentação.</p>
+                    {authorization.permissions.map((permission) => (
+                      <div key={permission} className="flex gap-3 rounded-xl border border-line p-4">
+                        <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-500" size={19} />
+                        <div>
+                          <p className="text-sm font-semibold">{permission}</p>
+                          <p className="mt-1 text-xs leading-5 text-muted">
+                            {PERMISSION_DESCRIPTIONS[permission] ?? 'O Gemini poderá utilizar esta funcionalidade conforme sua solicitação.'}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex gap-3 rounded-xl border border-line p-4">
-                      <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-500" size={19} />
-                      <div>
-                        <p className="text-sm font-semibold">Criar receitas e despesas</p>
-                        <p className="mt-1 text-xs leading-5 text-muted">O Gemini poderá registrar movimentações quando você pedir e confirmar a ação. Ele não poderá editar ou excluir registros.</p>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
 
                 <div className="flex gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs leading-5 text-muted">
                   <LockKeyhole className="mt-0.5 shrink-0 text-amber-600" size={18} />
-                  <p>O Gemini não terá acesso ao seu saldo, extrato ou histórico completo. Você poderá revogar a conexão pelo gerenciamento de aplicativos conectados.</p>
+                  <p>O acesso é limitado às permissões acima. Quando você solicitar, o Gemini poderá receber transações filtradas e resumos financeiros do período escolhido. Ele não poderá transferir dinheiro, editar ou excluir registros, nem acessar contas bancárias externas. Você poderá revogar a conexão no gerenciamento de apps conectados do Gemini.</p>
                 </div>
 
                 <p className="text-xs leading-5 text-muted">
-                  Esta autorização vale para a conta exibida acima. O Gemini deverá pedir sua confirmação antes de criar cada movimentação.
+                  Esta autorização vale para a conta exibida acima. O Gemini deverá pedir sua confirmação antes de criar cada categoria ou movimentação. A consulta de dados financeiros só deverá ocorrer quando você solicitar.
                 </p>
                 {error && <p className="rounded-lg bg-red-500/5 p-3 text-sm text-red-600" role="alert">{error}</p>}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
