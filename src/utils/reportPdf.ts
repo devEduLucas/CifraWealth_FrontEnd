@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { BRAND_MARK, BRAND_MARK_SEGMENTS } from '../assets/brandMark.ts';
 import { autoTable, type UserOptions } from 'jspdf-autotable';
 import type { DetailedReportResponse } from '../types/reports.types';
 import { formatReportDate, validateReportRange } from './reports.ts';
@@ -127,15 +128,19 @@ export async function createReportPdf(report: DetailedReportResponse, options: R
     text(value, x, top, size, color, true);
   }
   function logo(x: number, top: number, white = false) {
-    pdf.setDrawColor(white ? COLORS.white : COLORS.blue);
-    pdf.setLineWidth(0.65);
-    pdf.path([
-      { op: 'm', c: [x + 4.5, top + 2] },
-      { op: 'c', c: [x + 1, top - 1, x - 2, top + 5.5, x + 1.5, top + 5.5] },
-      { op: 'c', c: [x + 5, top + 5.5, x + 5.5, top, x + 8, top] },
-      { op: 'c', c: [x + 12, top, x + 12, top + 5.5, x + 8.5, top + 5.5] },
-      { op: 'c', c: [x + 6, top + 5.5, x + 5.5, top + 3, x + 4.5, top + 2] },
-    ]).stroke();
+    const scale = 12 / BRAND_MARK.width;
+    pdf.saveGraphicsState();
+    pdf.setDrawColor(white ? COLORS.white : BRAND_MARK.color);
+    pdf.setLineWidth(BRAND_MARK.strokeWidth * scale);
+    pdf.setLineCap('round');
+    pdf.setLineJoin('round');
+    pdf.path(BRAND_MARK_SEGMENTS.map(({ op, c }) => ({
+      op,
+      c: c.map((value, index) => index % 2 === 0
+        ? x + (value - BRAND_MARK.originX) * scale
+        : top + (value - BRAND_MARK.originY) * scale),
+    }))).stroke();
+    pdf.restoreGraphicsState();
     text('CIFRA Wealth', x + 15, top + 4.5, 11, white ? COLORS.white : COLORS.navy, true);
   }
 
