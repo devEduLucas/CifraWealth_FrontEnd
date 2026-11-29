@@ -2,6 +2,12 @@
 
 Aplicação de controle financeiro com React, TypeScript e Tailwind. Usa a API Express + Prisma + MySQL do diretório vizinho CifraWealth_BackEnd.
 
+## Documentação e validação final
+
+A [documentação consolidada do CifraWealth](https://github.com/devEduLucas/CifraWealth_BackEnd/blob/main/docs/CifraWealth_Documentacao.docx) fica no repositório do backend, com escopo, requisitos, arquitetura e matriz de implementação/validação na seção 19. A versão 1.2 considera as atualizações de 29/11/2026 e distingue o núcleo web do suporte da API a outros clientes.
+
+O símbolo da marca é definido em `src/assets/brandMark.ts` e usado tanto pelo componente `Logo` quanto pelo PDF. Os arquivos `public/logo-symbol.svg` e `public/favicon.svg` acompanham esse desenho; ao mudar a geometria, mantenha os dois SVGs sincronizados. A marca do PDF permanece vetorial e usa branco sobre o cabeçalho escuro.
+
 ## Carregamento e histórico
 
 As páginas são carregadas sob demanda. Durante a troca de rota há uma indicação de carregamento; se o arquivo da página falhar, uma tela permite recarregar. O tour acompanha o conteúdo que termina de carregar e mantém seu foco por teclado.
@@ -88,7 +94,7 @@ A lista agrupa movimentações por dia e diferencia receitas/despesas com fundos
 
 O resumo acompanha todos os resultados filtrados, inclusive os que estão em outras páginas. Valores são somados em centavos; pendências e datas futuras aparecem separadamente e não compõem os totais confirmados. A privacidade de valores é compartilhada com dashboard/perfil e também oculta quantias nesta lista e no resumo. `transactions.spec.ts` verifica filtros, teclado, paginação, falha e nova tentativa, privacidade e telas pequenas; os testes unitários cobrem seleção, datas, ordenação e totais.
 
-Metas diferenciam novos aportes, correção do total e retirada. O valor posterior é apresentado antes de salvar. É possível cancelar/reativar a meta, consultar detalhes sem edição e ver o dia exato do prazo. O acompanhamento continua manual e não movimenta dinheiro. O histórico individual de movimentos, saldo inicial, edição da conta e tour permanecem no planejamento futuro.
+Metas diferenciam novos aportes, correção do total e retirada. O valor posterior é apresentado antes de salvar. É possível cancelar/reativar a meta, consultar detalhes sem edição e ver o dia exato do prazo. O acompanhamento continua manual e não movimenta dinheiro. O histórico individual de aportes/retiradas e o saldo inicial permanecem fora da entrega atual. O tour e a edição de nome, avatar e capa do perfil já estão disponíveis, conforme as seções próprias deste README.
 
 O dashboard mostra lançamentos confirmados até hoje e conserva os blocos disponíveis em caso de falha parcial. Documentos do cadastro abrem em outra aba para preservar o formulário; o perfil continua acessível pelo avatar, com cinco destinos no menu móvel.
 
