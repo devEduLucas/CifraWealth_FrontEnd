@@ -1,131 +1,250 @@
-# CifraWealth
+<p align="center">
+  <img src="public/logo-symbol.svg" alt="Símbolo do CifraWealth" width="96" />
+</p>
 
-Aplicação de controle financeiro com React, TypeScript e Tailwind. Usa a API Express + Prisma + MySQL do diretório vizinho CifraWealth_BackEnd.
+<h1 align="center">CifraWealth · Frontend</h1>
 
-## Documentação e validação final
+<p align="center">
+  Uma visão clara dos seus registros financeiros, objetivos e resultados.
+</p>
 
-A [documentação consolidada do CifraWealth](https://github.com/devEduLucas/CifraWealth_BackEnd/blob/main/docs/CifraWealth_Documentacao.docx) fica no repositório do backend, com escopo, requisitos, arquitetura e matriz de implementação/validação na seção 19. A versão 1.2 considera as atualizações de 29/11/2026 e distingue o núcleo web do suporte da API a outros clientes.
+<p align="center">
+  <a href="https://cifrawealth.vercel.app/">Acessar o site</a> ·
+  <a href="https://github.com/devEduLucas/CifraWealth_BackEnd">Backend</a> ·
+  <a href="https://github.com/devEduLucas/CifraWealth_Mobile">Aplicativo</a> ·
+  <a href="https://github.com/devEduLucas/CifraWealth_BackEnd/blob/main/docs/CifraWealth_Documentacao.docx">Documentação do projeto</a>
+</p>
 
-O símbolo da marca é definido em `src/assets/brandMark.ts` e usado tanto pelo componente `Logo` quanto pelo PDF. Os arquivos `public/logo-symbol.svg` e `public/favicon.svg` acompanham esse desenho; ao mudar a geometria, mantenha os dois SVGs sincronizados. A marca do PDF permanece vetorial e usa branco sobre o cabeçalho escuro.
+[![Frontend CI](https://github.com/devEduLucas/CifraWealth_FrontEnd/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devEduLucas/CifraWealth_FrontEnd/actions/workflows/ci.yml)
 
-## Carregamento e histórico
+Interface web do **CifraWealth**, projeto acadêmico de conclusão de curso desenvolvido no SENAI. A aplicação reúne receitas, despesas, categorias, metas e relatórios em uma experiência responsiva, com temas, recursos de acessibilidade e orientação de primeiro acesso.
 
-As páginas são carregadas sob demanda. Durante a troca de rota há uma indicação de carregamento; se o arquivo da página falhar, uma tela permite recarregar. O tour acompanha o conteúdo que termina de carregar e mantém seu foco por teclado.
+## Navegação
 
-Transações usa páginas de 20 registros e os totais completos calculados pela API, incluindo a prévia de contagem no modal de filtros. Categorias recebe os valores e contagens já agrupados, sem baixar o histórico de transações. A API nova é descrita no README do backend. Enquanto um backend antigo ainda retornar arrays, o site mantém o comportamento anterior; o modo de demonstração continua local. Publique também o backend para ativar a melhoria de consultas em produção.
+- [Visão geral](#visão-geral)
+- [Tecnologias e arquitetura](#tecnologias-e-arquitetura)
+- [Executar localmente](#executar-localmente)
+- [Configuração](#configuração)
+- [Demonstração](#demonstração)
+- [Como interpretar os dados](#como-interpretar-os-dados)
+- [Comandos e testes](#comandos-e-testes)
+- [Publicação](#publicação)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Solução de problemas](#solução-de-problemas)
+- [Documentação e contribuição](#documentação-e-contribuição)
 
-Em telas grandes a Ajuda mantém o botão no canto com uma faixa reservada fora dos dados. Em telas menores ele fica no cabeçalho, preservando a largura do conteúdo e a navegação por teclado.
+## Visão geral
 
-## Executar
+| Área | O que oferece |
+| --- | --- |
+| Visão geral | Saldo acumulado dos registros, resumo mensal, atalhos e movimentações recentes. |
+| Transações | Cadastro, edição, confirmação e exclusão; busca, filtros, paginação e visualizações compacta/detalhada. |
+| Categorias | Coleções de receitas e despesas, personalização de nome/cor/ícone, rankings e comparação entre entradas e saídas. |
+| Metas | Página individual, objetivo, prazo, progresso, aportes, ajustes, retiradas e cancelamento/reativação. |
+| Relatórios | Períodos predefinidos ou personalizados, gráficos, detalhamento e exportação em PDF/CSV. |
+| Perfil | Edição de nome, avatar e capa; consulta do e-mail e exclusão da conta com confirmação de identidade. |
+| Aparência e acesso | Temas claro/escuro/do dispositivo, privacidade de valores, alto contraste, tamanho de texto e redução de movimentos. |
+| Ajuda | Tour opcional, pesquisa de dúvidas e orientações contextualizadas por área. |
 
-1. Configure e inicie o backend conforme o README dele.
-2. Neste diretório, copie .env.example para .env e execute npm install e npm run dev.
-3. Abra http://localhost:5173, cadastre uma conta e faça login.
+O controle financeiro é baseado nos registros da conta. A aplicação não movimenta dinheiro, executa pagamentos ou consulta automaticamente contas bancárias. As integrações adicionais da API, como importação manual de extratos e recursos do aplicativo, estão documentadas no [backend](https://github.com/devEduLucas/CifraWealth_BackEnd).
 
-A variável VITE_API_URL define a URL da API: http://localhost:3000/api no desenvolvimento local. A aplicação usa a API real por padrão, inclusive quando essa variável não foi preenchida (fallback local em desenvolvimento e /api na origem atual em produção). A ausência de configuração nunca ativa uma simulação. Em produção, configure a URL pública da API e reinicie/recompile após alterar variáveis VITE_.
+## Tecnologias e arquitetura
 
-Configure VITE_GOOGLE_CLIENT_ID com o mesmo identificador público usado pelo backend. Sem ele, o botão Google fica indisponível e o usuário pode entrar por e-mail/senha. Nunca coloque BREVO_API_KEY, JWT_SECRET ou EMAIL_VERIFICATION_SECRET no frontend: variáveis VITE_ são públicas no bundle.
+| Camada | Tecnologias |
+| --- | --- |
+| Interface | React 18, React DOM e TypeScript. |
+| Navegação | React Router 7, páginas carregadas sob demanda e recuperação de falha de carregamento. |
+| Estilos | Tailwind CSS 3, CSS, PostCSS, Autoprefixer e fonte Inter. |
+| Desenvolvimento | Vite 5 e npm. |
+| Gráficos e ícones | Componentes SVG, Lucide React e animações CSS/Web Animations API. |
+| Exportação | jsPDF, AutoTable e Noto Sans incorporada ao PDF. |
+| Qualidade | Node.js Test Runner, Playwright, ESLint e TypeScript. |
+| Integrações | API HTTP/JSON, Google Identity Services e VLibras. |
 
-## Apresentação pela Vercel
+As versões declaradas e os scripts estão no [package.json](package.json).
 
-O site publicado e o ambiente local só compartilham os dados quando usam o mesmo backend. Para apresentar com persistência real, configure `VITE_API_URL` com a URL pública da API, mantenha `VITE_DEMO_MODE=false` e use uma conta demonstrativa confirmada nesse servidor. O backend oferece `npm run demo:seed` para adicionar seis meses de histórico fictício à própria conta, sem copiar o banco inteiro. Consulte `docs/demonstracao.md` no repositório do backend. Alterações no código e nas variáveis `VITE_` precisam de um novo deployment para aparecer no site publicado.
+```mermaid
+flowchart LR
+    U["Usuário no navegador"] --> W["Frontend React"]
+    W -->|"HTTP / JSON"| A["API Node.js / Express"]
+    A --> P["Prisma"]
+    P --> D[("MySQL")]
+```
 
-## Cadastro por e-mail
+Este repositório contém a interface. O [backend](https://github.com/devEduLucas/CifraWealth_BackEnd) autentica a conta, aplica as regras e persiste os dados; o [mobile](https://github.com/devEduLucas/CifraWealth_Mobile) é um cliente separado.
 
-O backend precisa ter a Brevo e os segredos configurados. Depois de cadastrar nome/e-mail/senha, abra o link recebido e informe a senha daquela tentativa para confirmar. Repetir um cadastro pendente após um minuto altera a senha e invalida os links anteriores; os links da versão antiga precisam ser reenviados. A página de confirmação permite solicitar outro link. Sem o provedor, cadastro e recuperação de senha informam indisponibilidade, inclusive em desenvolvimento. Consulte o README do backend para as variáveis necessárias.
+## Executar localmente
 
-Em Esqueceu a senha?, solicite o link e defina uma nova senha pela mensagem recebida. O link dura uma hora e só pode ser utilizado uma vez; trocar a senha também encerra as sessões anteriores. O texto da solicitação não revela se um e-mail possui conta. As rotas de termos e privacidade ficam disponíveis no cadastro e na página inicial.
+### Pré-requisitos
 
-## Tour e central de Ajuda
+- Node.js **22.18 ou superior**, com npm; a CI e os Dockerfiles utilizam a linha 22.
+- Git.
+- Backend configurado e disponível para usar os fluxos reais. Para conhecer apenas a interface, veja [Demonstração](#demonstração).
 
-No primeiro login de cada conta neste navegador, um convite opcional apresenta o tour guiado. A pessoa pode pular, sair com Escape ou avançar por oito etapas nas telas reais. O guia somente navega e explica: não abre formulários de criação, registra dinheiro, exporta arquivos ou muda as preferências de privacidade. Ao terminar ou sair, retorna ao ponto de partida. Voltar pelo navegador encerra o tour e respeita o destino escolhido.
+### Instalação
 
-Em Ajuda, use **Iniciar tour guiado** para repetir a apresentação ou **Ver tour desta área** para conhecer um único assunto. O botão de interrogação no canto também oferece a ajuda e o tour da tela atual. A central reúne nove assuntos e 41 respostas, incluindo conta, acessibilidade e solução de problemas. A busca ignora acentos e abre a resposta selecionada; assunto, pesquisa e pergunta podem ser compartilhados pela URL.
+Os comandos abaixo podem ser executados no PowerShell ou em um terminal compatível com Bash.
 
-A preferência do convite fica separada por conta no navegador; ela não é sincronizada entre dispositivos. Se o armazenamento estiver indisponível, a dispensa funciona enquanto o aplicativo permanece aberto. Não é preciso alterar o backend, schema ou migrations para habilitar o guia. Veja [a implementação e os testes do tour](docs/tour-e-ajuda.md).
+```bash
+git clone https://github.com/devEduLucas/CifraWealth_FrontEnd.git
+cd CifraWealth_FrontEnd
+cp .env.example .env
+```
 
-## Navegação e aparência
+Edite o `.env` conforme a [configuração](#configuração). Em seguida:
 
-O cabeçalho permanece visível ao rolar as abas autenticadas e reúne a seção atual, perfil, notificações, tema e acessibilidade. O ícone ao lado da logo recolhe o menu mantendo seus ícones; a preferência persiste no navegador. O avatar do rodapé abre o perfil. “Visão geral” é o nome apresentado para a rota `/dashboard`, com saldo acumulado, atalhos compactos para receita/despesa e resumo mensal. A conta sem registros recebe orientação para sua primeira movimentação. No celular, a navegação fica na barra inferior.
+```bash
+npm ci
+npm run dev
+```
 
-Na primeira visita, o tema acompanha o dispositivo e responde às mudanças do sistema. Escolher claro ou escuro salva uma preferência neste navegador, que persiste após recarregar e sincroniza entre abas abertas. Em Perfil → Aparência, escolha Usar tema do dispositivo para voltar ao automático. As cores também se aplicam aos formulários, modais e gráficos. O sino consulta os dados atuais ao abrir: mostra metas em andamento vencidas ou com prazo nos próximos sete dias, além de transações pendentes. São lembretes na aplicação, sem envio de notificações externas.
+Acesse **http://localhost:5173**. A porta é fixa: se estiver ocupada, encerre o processo correspondente antes de iniciar novamente.
 
-As cores são definidas em src/styles/global.css: azul identifica ações e seleção; turquesa acompanha o progresso das metas; verde indica receitas e sucesso; vermelho/coral identifica despesas e erros; âmbar indica avisos. Os botões usam texto e hover próprios para cada tema, mantendo a logo original. Os campos têm uma cor de contorno separada das bordas decorativas. As legendas dos gráficos acompanham suas séries, com traços diferentes nas curvas e rótulos legíveis também nos períodos sem dados.
+Para cadastro e recuperação reais, configure o envio pela Brevo no backend. O login por senha exige uma conta com e-mail confirmado; o acesso Google depende da configuração nos dois projetos.
 
-O atalho flutuante de ajuda abre orientações sobre a página atual e permite consultar o guia em `/help`. O link Sobre o projeto abre a landing em outra aba, preservando a tarefa original. A landing mantém acesso ao resumo para usuários autenticados.
+## Configuração
 
-## Demonstração explícita
+Referência: [.env.example](.env.example).
 
-Para apresentar a interface sem backend, configure VITE_DEMO_MODE=true e reinicie o Vite. Um aviso visível identifica dados fictícios e login/e-mail simulados. Esses dados ficam no navegador, não são contas reais e não migram para o banco. Para voltar ao sistema real, use VITE_DEMO_MODE=false. Não use a demonstração para validar autenticação, isolamento de contas ou persistência no MySQL.
+| Variável | Finalidade | Exemplo / comportamento |
+| --- | --- | --- |
+| `VITE_API_URL` | URL base da API, incluindo `/api`. | `http://localhost:3000/api` local; URL pública do backend em produção. |
+| `VITE_GOOGLE_CLIENT_ID` | ID público do cliente Google web, aceito pelo backend. | Vazio mantém a opção Google indisponível. |
+| `VITE_DEMO_MODE` | Ativa a demonstração explícita. | Apenas `true` ativa; o padrão é `false`. |
 
-## Sprint 5 — Metas e Relatórios (05/10/2026 a 25/10/2026)
+Sem `VITE_API_URL`, o desenvolvimento usa `http://localhost:3000/api` e a produção usa `/api` na origem atual. Na Vercel, configure a URL pública completa da API, pois o [vercel.json](vercel.json) atual trata a navegação da SPA, não o encaminhamento para um backend externo.
 
-- Metas: criar, editar, excluir e registrar valores já guardados. O progresso persiste no banco e a meta é concluída quando o valor guardado alcança o objetivo. Aumentar o objetivo reabre a meta quando necessário. Datas e descrição opcionais podem ser removidas na edição.
-- Registrar valor guardado acompanha uma reserva que o usuário já fez em sua conta ou investimento. Não realiza transferências bancárias, não debita o saldo e não cria receita ou despesa automaticamente.
-- Relatórios: receitas, despesas, saldo, taxa de economia, evolução mensal, distribuição de despesas, comparativos e transações detalhadas. Somente transações confirmadas são incluídas. Datas inicial e final são inclusivas; intervalos inválidos e maiores que cinco anos são rejeitados.
-- O relatório começa em Este mês. Presets de 3, 6 e 12 meses incluem o mês atual até hoje. Personalizado permite selecionar e aplicar datas exatas. As variações comparam o intervalo anterior de mesma duração; base zero não gera percentual. Histórico e transações ficam em Detalhamento, com PDF e CSV completos em qualquer visualização.
-- Baixar PDF gera um relatório A4 com identificação, período aplicado, resumo, gráfico de evolução, detalhamento mensal, categorias, observações, metas atuais e todas as transações confirmadas. O arquivo tem texto selecionável, acentos preservados, cabeçalhos repetidos e páginas numeradas. O botão CSV continua disponível para planilhas.
-- A busca, o tipo e a paginação na tabela filtram somente a tela; PDF e CSV incluem todas as transações do período aplicado. Datas personalizadas precisam ser aplicadas antes de baixar. Metas representam a posição atual, independente dessas datas.
-- Todas as categorias pertencem ao usuário. Cada nova conta recebe suas próprias categorias iniciais; categorias com transações não podem ser excluídas nem mudar de tipo.
-- Metas nos relatórios mostram o progresso acumulado atual, independente das datas selecionadas.
+**Variáveis `VITE_` são incorporadas ao código público do navegador.** Credenciais como `JWT_SECRET`, `EMAIL_VERIFICATION_SECRET` e `BREVO_API_KEY` pertencem exclusivamente ao servidor. Reinicie o Vite após editar o ambiente local e gere um novo build ao mudar a configuração de produção.
 
-## Roteiro de teste manual
+## Demonstração
 
-1. Em Metas, crie Reserva com objetivo de R$ 1.000,00 e prazo 25/10/2026.
-2. Use Registrar valor guardado e informe R$ 250,00. Confira 25% e recarregue a página para verificar persistência.
-3. Registre o restante com Completar meta. Confira 100% e o filtro Concluídas.
-4. Em Categorias, crie uma receita Salário e uma despesa Mercado. Em Transações, registre receita de R$ 2.000,00 em 05/10/2026 e despesa de R$ 350,00 em 25/10/2026.
-5. Em Relatórios, escolha Personalizado, aplique 05/10/2026 a 25/10/2026 e confira saldo de R$ 1.650,00, detalhes, gráficos, PDF e CSV.
-6. Selecione somente 25/10/2026 para conferir saldo negativo; selecione um período sem transações para conferir o estado vazio. Inverta as datas para conferir a validação.
+Para explorar a interface sem depender do backend, altere no `.env`:
 
-## Verificação automatizada
+```dotenv
+VITE_DEMO_MODE=true
+```
 
-- npm run build: TypeScript e build de produção.
-- npm run lint: ESLint.
-- npm run test:ux: testes de experiência no Chrome em desktop e celular, com respostas fixas da API e dados fictícios. Roda somente com o frontend, sem baixar/iniciar o backend, sem banco nem envio real de e-mails. As regras de cálculo são testadas no backend. Veja [o roteiro e o escopo da revisão](docs/experiencia-primeiro-acesso.md).
-- npm test: configuração de API/demonstração, regras dos lembretes, validações de datas, períodos, CSV e agrupamento do gráfico do PDF sem perder centavos. Não depende do backend. Requer Node.js 22.18 ou superior.
-- npm run test:e2e: Playwright no Chrome instalado, em desktop e celular. A configuração inicia instâncias exclusivas de API (3101) e Vite (5174), com modo demonstração desligado, além de uma instância de demonstração (5175) para validar seu isolamento. Os testes usam somente MySQL local com migrations aplicadas, criam contas temporárias verificadas e removem seus dados ao terminar. Cobrem menu, temas, atalhos, landing, informações e recuperação. O fluxo de envio é coberto por um servidor HTTP local na integração do backend; os testes de interface da recuperação interceptam a API. Não há envio externo de e-mails.
-- Testes de cálculos, validações e integração da API ficam no backend.
-## Correções de usabilidade
+Reinicie `npm run dev` e use **Entrar na demonstração** no login. Um aviso identifica os dados fictícios, que ficam no navegador. A demonstração não cria contas reais, envia e-mails ou comprova persistência no MySQL. Ela é ativada explicitamente, nunca como consequência de uma falha da API.
 
-Transações podem ser criadas, editadas, pesquisadas, filtradas por tipo/situação/categoria/data e paginadas. A exclusão exige confirmação. Pendências podem ser confirmadas quando sua data não for futura. Os valores aceitam o padrão brasileiro (`1.000`, `1.234,56`, `0,01`) e decimais com ponto de até duas casas; o formulário normaliza a apresentação ao sair do campo.
+Para voltar ao sistema real, defina `VITE_DEMO_MODE=false` e reinicie o servidor.
 
-A lista agrupa movimentações por dia e diferencia receitas/despesas com fundos suaves, sinais, ícones e textos. Compacta mostra linhas com descrição, categoria, valor e pendências; toque no lançamento para abrir seus detalhes e as ações de editar, confirmar ou excluir. Detalhada mostra cartões com as informações e ações expostas. A preferência é preservada neste navegador. A busca por descrição ou categoria ignora acentos. O botão Filtros abre um modal com prévia de quantidade, períodos rápidos, tipo, situação, categoria e ordenação por data. Aplicar confirma a seleção; Cancelar ou Escape descartam o rascunho. Etiquetas removem critérios individualmente e Limpar filtros restaura o histórico completo.
+Para uma apresentação com dados persistidos no ambiente publicado, utilize uma conta exclusiva e o [roteiro de demonstração do backend](https://github.com/devEduLucas/CifraWealth_BackEnd/blob/main/docs/demonstracao.md). Dados criados no banco local não aparecem automaticamente na Vercel.
 
-O resumo acompanha todos os resultados filtrados, inclusive os que estão em outras páginas. Valores são somados em centavos; pendências e datas futuras aparecem separadamente e não compõem os totais confirmados. A privacidade de valores é compartilhada com dashboard/perfil e também oculta quantias nesta lista e no resumo. `transactions.spec.ts` verifica filtros, teclado, paginação, falha e nova tentativa, privacidade e telas pequenas; os testes unitários cobrem seleção, datas, ordenação e totais.
+## Como interpretar os dados
 
-Metas diferenciam novos aportes, correção do total e retirada. O valor posterior é apresentado antes de salvar. É possível cancelar/reativar a meta, consultar detalhes sem edição e ver o dia exato do prazo. O acompanhamento continua manual e não movimenta dinheiro. O histórico individual de aportes/retiradas e o saldo inicial permanecem fora da entrega atual. O tour e a edição de nome, avatar e capa do perfil já estão disponíveis, conforme as seções próprias deste README.
+### Saldo, transações e categorias
 
-O dashboard mostra lançamentos confirmados até hoje e conserva os blocos disponíveis em caso de falha parcial. Documentos do cadastro abrem em outra aba para preservar o formulário; o perfil continua acessível pelo avatar, com cinco destinos no menu móvel.
+- O **saldo acumulado** representa receitas menos despesas confirmadas até hoje; o **resultado do mês** utiliza o intervalo mensal apresentado.
+- Pendências e datas futuras ficam separadas dos indicadores realizados.
+- Transações são consultadas em páginas de 20 registros; os totais e a prévia dos filtros consideram toda a seleção.
+- A busca ignora acentos. Filtros aplicados pela análise de categorias podem permanecer na URL e na recarga.
+- Categorias pertencem à conta. Categorias vinculadas ao histórico têm proteção contra exclusão e mudança de tipo.
+- Ocultar valores também oculta as representações proporcionais dos gráficos.
 
-O React Router foi atualizado para a linha 7 corrigida, mantendo a aplicação React 18. Use Node 20 ou superior. `npm test` inclui regressões de valores monetários; `npm run test:e2e` cobre também edição, previsões, confirmação, exclusões, correção/retirada das metas, falhas parciais e textos no limite permitido.
+### Metas
 
-## Relatório em PDF
+Registrar um aporte acompanha dinheiro que a pessoa já separou por conta própria. A ação não debita o saldo nem cria uma despesa. Atingir o objetivo conclui a meta; alterações de objetivo ou retiradas podem reabri-la. O histórico individual de aportes/retiradas não faz parte da entrega atual.
 
-Em Relatórios, escolha 3, 6 ou 12 meses, ou selecione Personalizado e aplique as datas. Depois, use **Baixar PDF**. O nome do arquivo inclui as datas do período aplicado. Durante a geração, filtros e downloads ficam desabilitados; uma falha permite tentar novamente sem perder o relatório carregado.
+### Relatórios e arquivos
 
-A geração ocorre no navegador, com jsPDF, AutoTable e Noto Sans incorporada sob licença OFL. Bibliotecas e fontes são carregadas apenas ao pedir o PDF; nenhum dado financeiro é enviado a um serviço de conversão. A aparência de impressão é clara e permanece igual independentemente do tema da interface. Períodos longos usam trimestres ou anos no gráfico para preservar a leitura; as tabelas continuam mostrando cada mês e todos os registros.
+- O padrão é **Este mês**. Os períodos de 3, 6 e 12 meses incluem o mês atual até hoje.
+- Datas personalizadas devem ser aplicadas antes da exportação. Os limites são inclusivos e o intervalo máximo é de cinco anos.
+- PDF e CSV incluem o período aplicado completo, independentemente de busca ou paginação do detalhamento.
+- A ocultação de valores protege a visualização da tela; **os arquivos exportados contêm os valores completos**.
+- As metas do relatório mostram a posição atual, não um extrato histórico da reserva.
+- O PDF é gerado no navegador, com texto selecionável, acentos, cabeçalhos e numeração de páginas. Fontes e bibliotecas são carregadas quando necessárias.
 
-Os testes Playwright de exportação verificam os três presets, datas personalizadas, PDF válido, CSV completo e nova tentativa após falha das fontes em desktop e celular. Os testes reais da Sprint 5 também cobrem o download a partir da API e do MySQL local.
+### Primeiro acesso e preferências
 
-## Análise de categorias
+O convite do tour é registrado por conta e navegador, pode ser dispensado e pode ser repetido pela Ajuda. Ele não é sincronizado entre dispositivos. As preferências de aparência e acessibilidade também são locais ao navegador; o tema inicialmente acompanha o dispositivo.
 
-Categorias começa em Minhas categorias, com duas coleções: Despesas e Receitas. A escolha do tipo fica na URL e continua válida ao recarregar; Todas as categorias volta à seleção. Análise compara receitas e despesas do mesmo período, mostra o resultado e os dois rankings. O seletor permite focar em apenas um tipo, e Período altera as datas. O padrão da análise é o mês atual até hoje. Somente confirmações até hoje entram nos totais; pendências e datas futuras ficam de fora. Percentuais consideram todas as categorias daquele tipo, incluindo as que ficam fora das cinco primeiras.
+A exclusão de conta exige senha ou nova confirmação Google, conforme o tipo de acesso. O site não solicita a senha da conta Google. Recursos como VLibras dependem do serviço externo correspondente.
 
-A lista de gerenciamento permite buscar sem acentos e ordenar por nome ou frequência no histórico, incluindo categorias sem uso. Seu atalho de transações abre o histórico completo daquela categoria; os links dos rankings preservam o período e a situação confirmada da análise. Cadastro e edição oferecem ícones e cores com prévia. Categorias vinculadas conservam o tipo e continuam protegidas contra exclusão no servidor. Uma falha nas transações mantém o gerenciamento disponível.
+## Comandos e testes
 
-Os links dos rankings abrem as transações com categoria, tipo, situação confirmada e período selecionados. Esses filtros ficam na URL, persistem na recarga e são atualizados ao remover critérios. A busca textual permanece somente na tela. Os atalhos de criação do dashboard continuam selecionando o tipo do formulário sem filtrar o histórico. O controle de privacidade oculta quantias e o gráfico, preservando a preferência compartilhada com o restante da aplicação.
+| Comando | Finalidade / dependências |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento em `5173`. |
+| `npm run build` | Verificação TypeScript e build em `dist/`. |
+| `npm run preview` | Prévia local do build de produção. |
+| `npm run lint` | Análise estática com ESLint. |
+| `npm test` | Regras e utilitários isolados; não depende do backend. |
+| `npm run test:ux` | Navegador com API simulada; não acessa MySQL nem envia e-mails. |
+| `npm run test:e2e` | Jornadas com backend vizinho e MySQL local, além dos cenários com interceptação de API. |
 
-`categories.spec.ts` verifica rankings, período, navegação, privacidade, personalização persistida na API, proteção de categorias e falhas parciais em desktop/celular. Os testes unitários incluem centavos, critérios do ranking, participação percentual e filtros da URL.
+Os testes Playwright utilizam **Google Chrome instalado** e avaliam larguras de computador e celular. Isso não equivale a homologar todos os navegadores ou aparelhos físicos.
 
-## Perfil e acessibilidade
+Para `test:ux`, deixe livre a porta `5182`. Para `test:e2e`, mantenha os repositórios como pastas irmãs:
 
-O perfil permite alterar o nome, a foto do avatar e a capa. O e-mail de acesso é somente para consulta. A edição é salva na API e as alterações aparecem no cabeçalho e no menu lateral. Imagens JPG, PNG ou WebP de até 5 MB são recortadas e reduzidas no navegador antes de enviar; o servidor limita cada imagem a 200 KB. Remover uma imagem restaura as iniciais ou a capa padrão.
+```text
+projeto/
+├── CifraWealth_FrontEnd/
+└── CifraWealth_BackEnd/
+```
 
-Seu momento financeiro destaca o resultado do mês, compara receitas e despesas em barras e mostra a reserva atual das metas separadamente. O mês identifica o intervalo do resumo; o atalho de relatório preserva suas datas. Ocultar valores também remove as barras proporcionais.
+Instale as dependências do backend e configure um banco MySQL local de testes com as migrações aplicadas. A suíte inicia instâncias próprias nas portas `3101`, `5174` e `5175`; as contas temporárias são removidas ao terminar e o envio externo de e-mail é simulado.
 
-Excluir minha conta pede a senha atual e apaga a conta, transações, categorias e metas somente depois da confirmação no servidor. Senha incorreta mantém os dados e a sessão. Contas que usam apenas Google confirmam a identidade novamente com o Google e depois acionam o botão de exclusão. Não é necessário fornecer uma senha do Google à aplicação. No modo demonstração, a confirmação é `excluir` e remove apenas os dados fictícios do navegador.
+A [CI](.github/workflows/ci.yml) executa instalação reproduzível e build/TypeScript em pushes e PRs para `main`. As suítes completas de navegador são comandos separados.
 
-Na área logada, o botão Acessibilidade fica no header; nas páginas públicas, continua disponível como atalho flutuante. As opções abrem em uma janela com foco contido, Escape, retorno ao botão de origem e rolagem interna em telas pequenas. Preferências de leitura e tema continuam salvas neste navegador. A marcação do VLibras é criada pelo script oficial, sem duplicar uma estrutura antiga.
+### Conferência funcional rápida
 
-Os testes `profile-accessibility.spec.ts` cobrem persistência real de nome e imagens, falha ao salvar e nova tentativa, remoção de imagens, exclusão com senha, teclado e alto contraste em desktop e celular. `npm test` também verifica notificações da sessão, estabilidade dos snapshots e descarte dos dados ao sair. Ao instalar esta versão em outro ambiente, atualize o backend e aplique a migração de imagens antes de usar o novo perfil.
+Em uma conta de teste vazia, registre hoje uma receita de R$ 2.000,00 e uma despesa de R$ 350,00: o resultado realizado deve ser R$ 1.650,00. Crie uma meta de R$ 1.000,00 e registre R$ 250,00 guardados: o progresso deve ser 25%, mantendo o saldo dos registros. Confira os mesmos lançamentos no relatório do mês e nos arquivos exportados.
+
+## Publicação
+
+### Vercel
+
+1. Conecte este repositório ao projeto e selecione o preset Vite.
+2. Utilize `npm run build` como comando de build e `dist` como diretório de saída.
+3. Configure `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID` quando utilizado e `VITE_DEMO_MODE=false` para o ambiente real.
+4. No backend, alinhe `CORS_ORIGIN` e `FRONTEND_URL` com a origem pública do site.
+5. Preserve as regras do [vercel.json](vercel.json): rotas da SPA e associação Android em `/.well-known/assetlinks.json`.
+6. Após publicar, confira login, consulta de dados e exportação usando uma conta de teste.
+
+A rota `/oauth/authorize` apresenta o consentimento da integração MCP. A configuração externa do Gemini/OAuth é descrita no [guia do backend](https://github.com/devEduLucas/CifraWealth_BackEnd/blob/main/docs/gemini-connected-app-mcp.md).
+
+### Docker
+
+O [Dockerfile](Dockerfile) compila com Node.js 22 e serve os arquivos com Nginx. O [nginx.conf](nginx.conf) encaminha `/api` para o serviço `backend:3000`; execute essa imagem em uma rede que contenha esse serviço. Os argumentos `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID` e `VITE_DEMO_MODE` são definidos no build. A configuração Docker é alternativa à hospedagem Vercel.
+
+## Estrutura do repositório
+
+```text
+src/
+├── assets/       # Identidade gráfica e fontes
+├── components/   # Componentes reutilizáveis
+├── hooks/        # Comportamento das telas
+├── lib/          # API, sessão, temas e configuração
+├── pages/        # Páginas e rotas
+├── styles/       # Estilos globais e acessibilidade
+├── types/        # Contratos TypeScript
+└── utils/        # Regras auxiliares, relatórios e ajuda
+public/           # Favicon, símbolo SVG e associação Android
+test/             # Testes unitários
+e2e/              # Testes de navegador
+docs/             # Guias de experiência e tour
+```
+
+A geometria da marca está em `src/assets/brandMark.ts` e é compartilhada pelo componente `Logo` e pelo PDF. Ao alterá-la, mantenha `public/logo-symbol.svg` e `public/favicon.svg` sincronizados.
+
+## Solução de problemas
+
+| Sintoma | O que conferir |
+| --- | --- |
+| Falha de conexão com a API | Backend iniciado, `VITE_API_URL` com `/api` e origem liberada em `CORS_ORIGIN`. |
+| Cadastro ou recuperação indisponível | Brevo, remetente e segredos de confirmação configurados no servidor. |
+| E-mail não recebido | Caixa de entrada/spam e logs sanitizados do provedor; aceitação pela API não comprova entrega. |
+| Alteração de `.env` sem efeito | Reinício do Vite ou novo deployment, conforme o ambiente. |
+| Dados locais diferentes dos publicados | URL da API utilizada e conta preparada no backend correspondente. |
+| Falha ao baixar PDF | Carregamento das fontes e nova tentativa; o relatório já consultado permanece disponível. |
+| Porta de teste ocupada | Portas exclusivas indicadas nas configurações Playwright. |
+
+## Documentação e contribuição
+
+- [Experiência de primeiro acesso](docs/experiencia-primeiro-acesso.md).
+- [Tour e central de Ajuda](docs/tour-e-ajuda.md).
+- [Requisitos e documentação consolidada](https://github.com/devEduLucas/CifraWealth_BackEnd/blob/main/docs/CifraWealth_Documentacao.docx), com versão e matriz de validação próprias.
+- [Backend e contratos da API](https://github.com/devEduLucas/CifraWealth_BackEnd).
+- [Aplicativo mobile](https://github.com/devEduLucas/CifraWealth_Mobile).
+
+Para contribuir, atualize `main`, abra uma branch, descreva a mudança e a verificação realizada e envie uma PR. Mantenha credenciais fora do versionamento e revise documentação e testes afetados pelo comportamento alterado.
