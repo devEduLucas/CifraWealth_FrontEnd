@@ -5,7 +5,7 @@
 <h1 align="center">CifraWealth · Frontend</h1>
 
 <p align="center">
-  Uma visão clara dos seus registros financeiros, objetivos e resultados.
+  Uma visão clara dos seus registros Financeiros, Objetivos e Resultados.
 </p>
 
 <p align="center">
